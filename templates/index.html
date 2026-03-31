@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NURHAK BALABAN | AI WEB TASARIM</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #020617; }
+        .glass { background: rgba(30, 41, 59, 0.5); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); }
+        pre { font-family: 'Fira Code', monospace; line-height: 1.6; }
+        .copy-success { background: #10b981 !important; color: white !important; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+    </style>
+</head>
+<body class="text-slate-100 selection:bg-blue-500/30">
+    <div class="max-w-7xl mx-auto px-6 py-12">
+        <div class="text-center mb-16">
+            <div class="inline-block px-4 py-1.5 mb-4 text-xs font-bold tracking-widest text-blue-400 uppercase glass rounded-full">NURHAK BALABAN | AI WEB TASARIM</div>
+            <h1 class="text-7xl font-extrabold tracking-tighter mb-4 bg-gradient-to-b from-white to-slate-500 bg-clip-text text-transparent">Geleceği Tasarla.</h1>
+            <p class="text-slate-400 text-lg max-w-2xl mx-auto">Yapay Zekanın Gücü ve Kalitesi ile saniyeler içinde kurumsal kalitede web projeleri oluşturun.</p>
+        </div>
+        
+        <div class="max-w-4xl mx-auto glass p-3 rounded-3xl mb-20 flex gap-4 shadow-2xl">
+            <input type="text" id="topic" placeholder="Hayalindeki projeyi tarif et..." 
+                   class="flex-1 bg-transparent px-6 py-4 outline-none text-xl placeholder:text-slate-600">
+            <button onclick="generateSite()" id="btn" class="bg-white text-black hover:bg-blue-500 hover:text-white px-10 py-4 rounded-2xl font-black transition-all duration-300">BAŞLAT</button>
+        </div>
+
+        <div id="loading" class="hidden text-center my-32">
+            <div class="relative inline-flex">
+                <div class="w-20 h-20 bg-blue-500 rounded-full blur-2xl opacity-20 animate-pulse"></div>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <div class="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+                </div>
+            </div>
+            <p class="mt-8 text-slate-500 font-medium tracking-widest uppercase text-sm">Sistem Yapılandırılıyor...</p>
+        </div>
+
+        <div id="results" class="hidden space-y-16">
+            <div class="group relative overflow-hidden rounded-[2.5rem] border border-white/10 shadow-2xl">
+                <div class="absolute inset-x-0 bottom-0 p-10 bg-gradient-to-t from-black/80 to-transparent z-10">
+                    <h3 class="text-3xl font-bold">Görsel Konsept</h3>
+                    <button onclick="copyToClip(document.getElementById('res-img-url').value, this)" class="mt-2 text-sm text-blue-400 hover:underline">Link kopyala</button>
+                </div>
+                <img id="res-img" src="" class="w-full h-[600px] object-cover group-hover:scale-105 transition-transform duration-700">
+                <input type="hidden" id="res-img-url">
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                <div class="space-y-4">
+                    <div class="flex justify-between items-end">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-widest">index.html</span>
+                        <button onclick="copyPre('res-html', this)" class="text-xs bg-slate-800 px-4 py-2 rounded-lg hover:bg-slate-700 transition">Kopyala</button>
+                    </div>
+                    <pre id="res-html" class="p-8 rounded-[1.5rem] bg-slate-900/50 border border-white/5 overflow-auto max-h-[500px] text-sm"></pre>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="flex justify-between items-end">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-widest">style.css</span>
+                        <button onclick="copyPre('res-css', this)" class="text-xs bg-slate-800 px-4 py-2 rounded-lg hover:bg-slate-700 transition">Kopyala</button>
+                    </div>
+                    <pre id="res-css" class="p-8 rounded-[1.5rem] bg-slate-900/50 border border-white/5 overflow-auto max-h-[500px] text-sm"></pre>
+                </div>
+
+                <div class="lg:col-span-2 space-y-4">
+                    <div class="flex justify-between items-end">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-widest">script.js</span>
+                        <button onclick="copyPre('res-js', this)" class="text-xs bg-slate-800 px-4 py-2 rounded-lg hover:bg-slate-700 transition">Kopyala</button>
+                    </div>
+                    <pre id="res-js" class="p-8 rounded-[1.5rem] bg-slate-900/50 border border-white/5 overflow-auto max-h-[200px] text-sm"></pre>
+                </div>
+            </div>
+
+            <!-- ✅ BURAYA EKLENDİ -->
+            <div class="text-center">
+                <button onclick="downloadFiles()" 
+                    class="bg-blue-500 hover:bg-blue-600 px-8 py-4 rounded-2xl font-bold">
+                    PROJEYİ İNDİR (.ZIP)
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function copyPre(id, btn) {
+            const text = document.getElementById(id).innerText;
+            copyToClip(text, btn);
+        }
+
+        async function copyToClip(text, btn) {
+            await navigator.clipboard.writeText(text);
+            const oldText = btn.innerText;
+            btn.innerText = "Kopyalandı!";
+            btn.classList.add('copy-success');
+            setTimeout(() => {
+                btn.innerText = oldText;
+                btn.classList.remove('copy-success');
+            }, 3000);
+        }
+
+        async function generateSite() {
+            const topic = document.getElementById('topic').value;
+            if(!topic) return;
+
+            document.getElementById('btn').disabled = true;
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('results').classList.add('hidden');
+
+            try {
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({topic})
+                });
+                const data = await response.json();
+
+                document.getElementById('res-img').src = data.image;
+                document.getElementById('res-img-url').value = data.image;
+                document.getElementById('res-html').innerText = data.html;
+                document.getElementById('res-css').innerText = data.css;
+                document.getElementById('res-js').innerText = data.js;
+
+                document.getElementById('results').classList.remove('hidden');
+            } catch (e) {
+                alert("Üretim sırasında bir hata oluştu.");
+            } finally {
+                document.getElementById('btn').disabled = false;
+                document.getElementById('loading').classList.add('hidden');
+            }
+        }
+
+        // ✅ YENİ EKLENEN FONKSİYON
+        async function downloadFiles() {
+            const html = document.getElementById('res-html').innerText;
+            const css = document.getElementById('res-css').innerText;
+            const js = document.getElementById('res-js').innerText;
+
+            const response = await fetch('/download', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ html, css, js })
+            });
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = "website.zip";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        }
+    </script>
+</body>
+</html>
